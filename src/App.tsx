@@ -13,7 +13,8 @@ import {
 import '@xyflow/react/dist/style.css';
 
 import Sidebar from './Sidebar';
-import CustomNode from './CustomNode';    // <— import do novo node
+import CustomNode from './CustomNode';
+import TextNode from './TextNode';
 import { DnDProvider, useDnD } from './DnDContext';
 
 let id = 0;
@@ -89,6 +90,7 @@ const DnDFlow = () => {
           fitView
           nodeTypes={nodeTypes}  // registra o CustomNode para todos os tipos
           style={{ backgroundColor: '#F7F9FB', height: '100%' }}
+          deleteKeyCode={"Delete"}
         >
           <Controls />
           <Background />
