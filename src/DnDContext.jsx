@@ -10,10 +10,10 @@ export const DnDProvider = ({ children }) => {
       {children}
     </DnDContext.Provider>
   );
-}
+};
 
 export default DnDContext;
 
 export const useDnD = () => {
   return useContext(DnDContext);
-}
+};

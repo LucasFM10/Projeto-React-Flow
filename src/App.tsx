@@ -1,4 +1,4 @@
-import React, { useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import {
   ReactFlow,
   ReactFlowProvider,
@@ -15,26 +15,22 @@ import '@xyflow/react/dist/style.css';
 import Sidebar from './Sidebar';
 import { DnDProvider, useDnD } from './DnDContext';
 
-const initialNodes = [
-  {
-    id: '1',
-    type: 'input',
-    data: { label: 'input node' },
-    position: { x: 250, y: 5 },
-  },
-];
-
 let id = 0;
 const getId = () => `dndnode_${id++}`;
 
 const DnDFlow = () => {
+  // Estado para controlar se o drawer está aberto
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const reactFlowWrapper = useRef(null);
-  const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
+  const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const { screenToFlowPosition } = useReactFlow();
   const [type] = useDnD();
 
-  const onConnect = useCallback((params) => setEdges((eds) => addEdge(params, eds)), []);
+  const onConnect = useCallback(
+    (params) => setEdges((eds) => addEdge(params, eds)),
+    []
+  );
 
   const onDragOver = useCallback((event) => {
     event.preventDefault();
@@ -44,15 +40,7 @@ const DnDFlow = () => {
   const onDrop = useCallback(
     (event) => {
       event.preventDefault();
-
-      // check if the dropped element is valid
-      if (!type) {
-        return;
-      }
-
-      // project was renamed to screenToFlowPosition
-      // and you don't need to subtract the reactFlowBounds.left/top anymore
-      // details: https://reactflow.dev/whats-new/2023-11-10
+      if (!type) return;
       const position = screenToFlowPosition({
         x: event.clientX,
         y: event.clientY,
@@ -63,22 +51,35 @@ const DnDFlow = () => {
         position,
         data: { label: `${type} node` },
       };
-
       setNodes((nds) => nds.concat(newNode));
     },
-    [screenToFlowPosition, type],
+    [screenToFlowPosition, type]
   );
 
-  const onDragStart = (event, nodeType) => {
-    setType(nodeType);
-    event.dataTransfer.setData('text/plain', nodeType);
-    event.dataTransfer.effectAllowed = 'move';
-  };
+  // Largura do drawer para deslocar o conteúdo
+  const drawerWidth = 250;
 
   return (
-    <div className="dndflow">
-      <Sidebar />
-      <div className="reactflow-wrapper" ref={reactFlowWrapper}>
+    <div
+      className="dndflow"
+      style={{
+        display: 'flex',
+        flexDirection: 'row',
+        height: '100%',
+      }}
+    >
+      {/* O componente Sidebar recebe o estado de abertura */}
+      <Sidebar open={drawerOpen} setOpen={setDrawerOpen} />
+      <div
+        className="reactflow-wrapper"
+        ref={reactFlowWrapper}
+        style={{
+          flexGrow: 1,
+          height: '100%',
+          transition: 'margin 0.3s',
+          marginLeft: drawerOpen ? drawerWidth : 0,
+        }}
+      >
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -86,7 +87,6 @@ const DnDFlow = () => {
           onEdgesChange={onEdgesChange}
           onConnect={onConnect}
           onDrop={onDrop}
-          onDragStart={onDragStart}
           onDragOver={onDragOver}
           fitView
           style={{ backgroundColor: '#F7F9FB' }}
