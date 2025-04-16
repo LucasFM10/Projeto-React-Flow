@@ -33,6 +33,7 @@ export default function App() {
       onEdgesChange={onEdgesChange}
       onConnect={onConnect}
       fitView
+      deleteKeyCode={["Delete"]}
     >
       <Background />
       <MiniMap />
