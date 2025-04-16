@@ -13,13 +13,13 @@ import {
 import '@xyflow/react/dist/style.css';
 
 import Sidebar from './Sidebar';
+import CustomNode from './CustomNode';    // <— import do novo node
 import { DnDProvider, useDnD } from './DnDContext';
 
 let id = 0;
 const getId = () => `dndnode_${id++}`;
 
 const DnDFlow = () => {
-  // Estado para controlar se o drawer está aberto
   const [drawerOpen, setDrawerOpen] = useState(false);
   const reactFlowWrapper = useRef(null);
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
@@ -41,44 +41,44 @@ const DnDFlow = () => {
     (event) => {
       event.preventDefault();
       if (!type) return;
+
       const position = screenToFlowPosition({
         x: event.clientX,
         y: event.clientY,
       });
+
       const newNode = {
         id: getId(),
-        type,
+        type,                // ex.: 'input', 'default', 'output'
         position,
-        data: { label: `${type} node` },
+        data: { label: '' }, // inicia com campo vazio
       };
+
       setNodes((nds) => nds.concat(newNode));
     },
     [screenToFlowPosition, type]
   );
 
-  // Largura do drawer para deslocar o conteúdo
+  const nodeTypes = {
+    input: CustomNode,
+    default: CustomNode,
+    output: CustomNode,
+  };
+
   const drawerWidth = 250;
 
   return (
-    <div
-      className="dndflow"
-      style={{
-        display: 'flex',
-        flexDirection: 'row',
-        height: '100%',
-      }}
-    >
-      {/* O componente Sidebar recebe o estado de abertura */}
+    <div className="dndflow" style={{ display: 'flex', height: '100%' }}>
       <Sidebar open={drawerOpen} setOpen={setDrawerOpen} />
       <div
-        className="reactflow-wrapper"
         ref={reactFlowWrapper}
         style={{
           flexGrow: 1,
-          height: '100%',
           transition: 'margin 0.3s',
           marginLeft: drawerOpen ? drawerWidth : 0,
         }}
+        onDragOver={onDragOver}
+        onDrop={onDrop}
       >
         <ReactFlow
           nodes={nodes}
@@ -86,10 +86,9 @@ const DnDFlow = () => {
           onNodesChange={onNodesChange}
           onEdgesChange={onEdgesChange}
           onConnect={onConnect}
-          onDrop={onDrop}
-          onDragOver={onDragOver}
           fitView
-          style={{ backgroundColor: '#F7F9FB' }}
+          nodeTypes={nodeTypes}  // registra o CustomNode para todos os tipos
+          style={{ backgroundColor: '#F7F9FB', height: '100%' }}
         >
           <Controls />
           <Background />
